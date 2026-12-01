@@ -1,0 +1,29 @@
+header {
+  background-color: rgb(65, 154, 189);
+  height: 80px;
+  display: flex;
+  padding-left: 10px;
+  padding-top: 40px;
+}
+
+footer {
+  background-color: rgb(65, 154, 189);
+}
+
+body {
+  margin: 0;
+  background-color: yellow;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
