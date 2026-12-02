@@ -1,0 +1,33 @@
+#profile_picture {
+    float : center;
+    height : 300px;
+    width : 300px;
+}
+
+#profile_right_items {
+    margin-left: -300px;
+    margin-top: 15px;
+    font-size: larger;
+}
+
+#profile_holder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.box {
+    flex: 1 1 calc(50% - 10px);
+    padding: 20px;
+    
+}
+
+#aboutMe {
+  flex: 1 1 100%;
+}
+
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-left: 20px;
+}

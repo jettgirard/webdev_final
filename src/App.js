@@ -12,21 +12,24 @@ function App() {
 
     if (page === 0) {
         return <Landing setPage={setPage} />;
-    } else if (page === 1) {
+    } 
+    else if (page === 1) {
         return (
             <>
                 <Navbar setPage={setPage} />
                 <Matching />
             </>
         );
-    } else if (page === 2) {
+    } 
+    else if (page === 2) {
         return (
             <>
                 <Navbar setPage={setPage} />
                 <Messages />
             </>
         );
-    } else if (page === 3) {
+    } 
+    else if (page === 3) {
         return (
             <>
                 <Navbar setPage={setPage} />
