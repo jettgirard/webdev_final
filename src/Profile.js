@@ -73,7 +73,7 @@ function Profile({ setPage }) {
                 <div className="box" id="profile_right_items">
 
                     <p>
-                        Name: Gerald Josasdasdasdasdsadhnson <br />
+                        Name: Gerald Johnson <br />
                         Age: 26 <br />
                         Pronouns: He/Him <br />
                     </p>
