@@ -327,17 +327,6 @@ function Matching() {
                     <span>No Thanks</span>
                 </div>
 
-                <div className="matching-action">
-                    <button
-                        className="action-button group-button"
-                        onClick={() => setShowGroups(true)}
-                        aria-label="Browse Group Posts"
-                    >
-                        👥
-                    </button>
-
-                    <span>Group Posts</span>
-                </div>
 
                 <div className="matching-action">
                     <button
@@ -345,7 +334,7 @@ function Matching() {
                         onClick={sendRequest}
                         aria-label="Request to Chat"
                     >
-                        💬
+                    🗪
                     </button>
 
                     <span>Request to Chat</span>
