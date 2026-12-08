@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import "./styles/Profile.css";
 
@@ -8,6 +7,44 @@ const mountains = ["Big Sky", "Bridger"];
 const terrain = ["Groomers", "Trees", "Park", "Ridge"];
 
 function Profile({ setPage }) {
+
+    // Personal information
+    const [name, setName] = useState(() => {
+        return localStorage.getItem("profileName") ?? "Gerald Johnson";
+    });
+
+    const [age, setAge] = useState(() => {
+        return localStorage.getItem("profileAge") ?? "26";
+    });
+
+    const [pronouns, setPronouns] = useState(() => {
+        return localStorage.getItem("profilePronouns") ?? "He/Him";
+    });
+
+    const [bio, setBio] = useState(() => {
+        return localStorage.getItem("profileBio") ??
+            "I’m Gerald, a 26-year-old intermediate skier looking " +
+            "for reliable slope buddies to hit the mountain with " +
+            "on my days off. Since I work full time, I try to make " +
+            "the most of every free weekend or day off I get on " +
+            "the snow. I much prefer skiing with a partner or " +
+            "small group rather than going solo—it's safer, more " +
+            "fun, and great for keeping the energy up on the lifts. " +
+            "I’m most comfortable cruising blue runs and " +
+            "occasionally dipping into manageable blacks, so " +
+            "I’d love to team up with folks around an intermediate " +
+            "pace where nobody feels rushed or held back. Before " +
+            "we meet at the base, I’m always down to chat briefly " +
+            "about our game plan, safety, and which runs we want " +
+            "to tackle.";
+    });
+
+    useEffect(() => {
+        localStorage.setItem("profileName", name);
+        localStorage.setItem("profileAge", age);
+        localStorage.setItem("profilePronouns", pronouns);
+        localStorage.setItem("profileBio", bio);
+    }, [name, age, pronouns, bio]);
 
     // Type preference
     const [selectedType, setSelectedType] = useState(() => {
@@ -53,6 +90,26 @@ function Profile({ setPage }) {
 
     const activeTerrainIndex = terrain.indexOf(selectedTerrain);
 
+    // Save profile
+    function saveProfile() {
+        if (!name.trim()) {
+            alert("Please enter your name.");
+            return;
+        }
+
+        if (
+            !age ||
+            !Number.isInteger(Number(age)) ||
+            Number(age) < 18 ||
+            Number(age) > 120
+        ) {
+            alert("Please enter a valid age between 18 and 120.");
+            return;
+        }
+
+        setPage(1);
+    }
+
     return (
         <div className="profile">
 
@@ -64,7 +121,7 @@ function Profile({ setPage }) {
                 <div className="box">
                     <img
                         src="images/Gerald.png"
-                        alt="your face"
+                        alt="Profile"
                         id="profile_picture"
                     />
                 </div>
@@ -72,11 +129,40 @@ function Profile({ setPage }) {
                 {/* Personal Information */}
                 <div className="box" id="profile_right_items">
 
-                    <p>
-                        Name: Gerald Johnson <br />
-                        Age: 26 <br />
-                        Pronouns: He/Him <br />
-                    </p>
+                    <div className="personal-information">
+
+                        <label>
+                            Name:
+                            <input
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                maxLength={60}
+                            />
+                        </label>
+
+                        <label>
+                            Age:
+                            <input
+                                type="number"
+                                min="18"
+                                max="120"
+                                value={age}
+                                onChange={(e) => setAge(e.target.value)}
+                            />
+                        </label>
+
+                        <label>
+                            Pronouns:
+                            <input
+                                type="text"
+                                value={pronouns}
+                                onChange={(e) => setPronouns(e.target.value)}
+                                maxLength={30}
+                            />
+                        </label>
+
+                    </div>
 
                     {/* Sport Preference */}
                     <div className="preferences">
@@ -88,6 +174,7 @@ function Profile({ setPage }) {
                             <div
                                 className="stage-slider"
                                 style={{
+                                    width: `${100 / type.length}%`,
                                     transform: `translateX(${activeTypeIndex * 100}%)`
                                 }}
                             />
@@ -115,6 +202,7 @@ function Profile({ setPage }) {
                             <div
                                 className="stage-slider"
                                 style={{
+                                    width: `${100 / LEVELS.length}%`,
                                     transform: `translateX(${activeIndex * 100}%)`
                                 }}
                             />
@@ -142,6 +230,7 @@ function Profile({ setPage }) {
                             <div
                                 className="stage-slider"
                                 style={{
+                                    width: `${100 / mountains.length}%`,
                                     transform: `translateX(${activeMountainIndex * 100}%)`
                                 }}
                             />
@@ -169,6 +258,7 @@ function Profile({ setPage }) {
                             <div
                                 className="stage-slider"
                                 style={{
+                                    width: `${100 / terrain.length}%`,
                                     transform: `translateX(${activeTerrainIndex * 100}%)`
                                 }}
                             />
@@ -193,21 +283,18 @@ function Profile({ setPage }) {
 
                     <h2>About Me</h2>
 
-                    <p>
-                        I’m Gerald, a 26-year-old intermediate skier looking
-                        for reliable slope buddies to hit the mountain with
-                        on my days off. Since I work full time, I try to make
-                        the most of every free weekend or day off I get on
-                        the snow. I much prefer skiing with a partner or
-                        small group rather than going solo—it's safer, more
-                        fun, and great for keeping the energy up on the lifts.
-                        I’m most comfortable cruising blue runs and
-                        occasionally dipping into manageable blacks, so
-                        I’d love to team up with folks around an intermediate
-                        pace where nobody feels rushed or held back. Before
-                        we meet at the base, I’m always down to chat briefly
-                        about our game plan, safety, and which runs we want
-                        to tackle.
+                    <textarea
+                        id="profile_bio"
+                        value={bio}
+                        onChange={(e) => setBio(e.target.value)}
+                        placeholder="Tell other riders about yourself..."
+                        aria-label="About Me"
+                        maxLength={1500}
+                        rows={10}
+                    />
+
+                    <p className="character-count">
+                        {bio.length} / 1500 characters
                     </p>
 
                 </div>
@@ -215,13 +302,20 @@ function Profile({ setPage }) {
             </div>
 
             {/* Profile Buttons */}
-            <button onClick={() => setPage(1)}>
-                Save Profile
-            </button>
+            <div className="profile-buttons">
 
-            <button onClick={() => setPage(0)}>
-                Logout
-            </button>
+                <button onClick={saveProfile}>
+                    Save Profile
+                </button>
+
+                <button
+                    className="logout-button"
+                    onClick={() => setPage(0)}
+                >
+                    Logout
+                </button>
+
+            </div>
 
         </div>
     );
