@@ -1,0 +1,361 @@
+
+/* Main Matching Page */
+
+.matching-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 30px 40px;
+    text-align: center;
+    color: #183b56;
+}
+
+.matching-page h1 {
+    font-size: 32px;
+    margin-bottom: 25px;
+}
+
+.matching-subtitle {
+    color: #607888;
+    margin-bottom: 25px;
+}
+
+
+/* Rider Profile Card */
+
+.matching-card {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 35px;
+    background-color: #f4f8fb;
+    border: 1px solid #d3e0e9;
+    border-radius: 16px;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+
+/* Rider Header */
+
+.rider-header {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+    padding-bottom: 25px;
+}
+
+.rider-avatar {
+    width: 160px;
+    height: 160px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #e1ebf2;
+    border-radius: 12px;
+    padding: 20px;
+    color: #183b56;
+}
+
+.rider-avatar svg {
+    width: 100%;
+    height: 100%;
+}
+
+.rider-information {
+    flex: 1;
+}
+
+.rider-information h2 {
+    font-size: 30px;
+    margin: 0 0 12px;
+}
+
+.rider-information p {
+    font-size: 16px;
+    margin: 6px 0;
+}
+
+
+/* Ski and Snowboard Options */
+
+.sport-options {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-top: 15px;
+}
+
+.sport-options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sport-options input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #397da8;
+}
+
+
+/* Skill Level Indicator */
+
+.skill-section {
+    margin: 10px 0 30px;
+}
+
+.skill-section h3 {
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.skill-bar {
+    position: relative;
+    height: 10px;
+    width: 100%;
+    background-color: #d3e0e9;
+    border-radius: 10px;
+}
+
+.skill-fill {
+    height: 100%;
+    background-color: #397da8;
+    border-radius: 10px;
+}
+
+.skill-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #397da8;
+    border: 3px solid white;
+}
+
+.skill-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #607888;
+}
+
+
+/* Rider Details */
+
+.rider-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 35px;
+    padding-top: 20px;
+    border-top: 1px solid #d3e0e9;
+}
+
+.rider-details h3 {
+    font-size: 17px;
+    margin: 0 0 8px;
+    color: #183b56;
+}
+
+.rider-details p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #40596b;
+    margin: 0;
+}
+
+.full-section {
+    grid-column: 1 / -1;
+}
+
+
+/* Matching Action Buttons */
+
+.matching-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 65px;
+    margin-top: 30px;
+}
+
+.matching-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.matching-action span {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.matching-page .action-button {
+    width: 75px;
+    height: 75px;
+    border: none;
+    border-radius: 50%;
+    font-size: 32px;
+    padding: 0;
+    margin: 0;
+    color: #183b56;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.15s, background-color 0.15s;
+}
+
+.matching-page .action-button:hover {
+    transform: scale(1.08);
+}
+
+.matching-page .pass-button {
+    background-color: #ff7777;
+}
+
+.matching-page .pass-button:hover {
+    background-color: #ed5555;
+}
+
+.matching-page .group-button {
+    background-color: #83baf4;
+}
+
+.matching-page .group-button:hover {
+    background-color: #5b9ee5;
+}
+
+.matching-page .chat-button {
+    background-color: #85df9a;
+}
+
+.matching-page .chat-button:hover {
+    background-color: #60cb79;
+}
+
+
+/* Message Request Confirmation */
+
+.request-confirmation {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 50px;
+    background-color: #f4f8fb;
+    border: 1px solid #d3e0e9;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.request-confirmation h1 {
+    font-size: 36px;
+}
+
+.snowflake {
+    font-size: 140px;
+    line-height: 1.4;
+    color: #397da8;
+}
+
+.request-confirmation p {
+    margin-bottom: 25px;
+}
+
+.request-confirmation button {
+    display: block;
+    min-width: 200px;
+    margin: 12px auto;
+}
+
+
+/* Group Posts */
+
+.group-posts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.group-post {
+    background-color: #f4f8fb;
+    border: 1px solid #d3e0e9;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: left;
+}
+
+.group-post h2 {
+    font-size: 24px;
+    margin-top: 0;
+}
+
+.group-post p {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.group-post button {
+    width: 100%;
+    margin: 15px 0 0;
+}
+
+.group-post button:disabled {
+    background-color: #8ba99a;
+    cursor: default;
+}
+
+
+/* Smaller Browser Windows */
+
+@media (max-width: 700px) {
+    .matching-page {
+        padding: 15px;
+    }
+
+    .matching-card {
+        padding: 20px;
+    }
+
+    .rider-header {
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .rider-avatar {
+        width: 110px;
+        height: 110px;
+    }
+
+    .rider-details {
+        grid-template-columns: 1fr;
+    }
+
+    .matching-actions {
+        gap: 20px;
+    }
+
+    .matching-page .action-button {
+        width: 60px;
+        height: 60px;
+        font-size: 25px;
+    }
+
+    .matching-action span {
+        font-size: 12px;
+    }
+
+    .group-posts {
+        grid-template-columns: 1fr;
+    }
+
+    .request-confirmation {
+        padding: 25px;
+    }
+}
