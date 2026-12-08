@@ -159,57 +159,64 @@ input, select, textarea {
     object-fit: contain;
 }
 /* messages css */
-.chat-window {
-    margin-top: 25px;
+.messages {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px;
+    text-align: center;
+}
+
+.messages h1 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.conversation-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.message-bubble {
+    width: 100%;
+    min-height: 140px;
+    margin: 0;
     padding: 20px;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    background: white;
-}
-
-.chat-history {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-height: 200px;
-    max-height: 350px;
-    overflow-y: auto;
-    padding: 15px 0;
-}
-
-.received-message {
-    align-self: flex-start;
-    background: #e8e8e8;
-    padding: 12px;
-    border-radius: 12px;
-    max-width: 75%;
-}
-
-.sent-message {
-    align-self: flex-end;
-    background: #b8d9f5;
-    padding: 12px;
-    border-radius: 12px;
-    max-width: 75%;
-}
-
-.chat-input {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
-}
-
-.chat-input input {
-    flex: 1;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 14px;
-}
-
-.chat-input button {
-    padding: 12px 20px;
+    text-align: center;
+    background-color: #397da8;
+    color: white;
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     cursor: pointer;
+}
+
+.message-bubble:hover {
+    background-color: #285d80;
+}
+
+.message-bubble.active {
+    background-color: #183b56;
+}
+
+.chat-window {
+    width: 100%;
+    max-width: 1200px;
+    margin: 30px auto;
+    text-align: left;
+}
+
+@media (max-width: 900px) {
+    .conversation-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .conversation-list {
+        grid-template-columns: 1fr;
+    }
 }
