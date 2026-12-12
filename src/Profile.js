@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { supabase } from "./supabaseClient";
 import "./styles/Profile.css";
 
 const LEVELS = ["Beginner", "Intermediate", "Advanced"];
@@ -6,319 +7,462 @@ const type = ["Snowboard", "Ski", "Snowboard & Ski"];
 const mountains = ["Big Sky", "Bridger"];
 const terrain = ["Groomers", "Trees", "Park", "Ridge"];
 
-function Profile({ setPage }) {
+const DEFAULT_AVATAR = "images/Gerald.png";
 
-    // Personal information
-    const [name, setName] = useState(() => {
-        return localStorage.getItem("profileName") ?? "Gerald Johnson";
-    });
+function Profile({ setPage, user, isNewUser, onProfileSaved }) {
+  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
-    const [age, setAge] = useState(() => {
-        return localStorage.getItem("profileAge") ?? "26";
-    });
+  // Personal information (blank by default for new sign-ups)
+  const [name, setName] = useState("");
+  const [age, setAge] = useState("");
+  const [pronouns, setPronouns] = useState("");
+  const [bio, setBio] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState(DEFAULT_AVATAR);
 
-    const [pronouns, setPronouns] = useState(() => {
-        return localStorage.getItem("profilePronouns") ?? "He/Him";
-    });
+  // Preference states (empty until selected or loaded from DB)
+  const [selectedType, setSelectedType] = useState("");
+  const [skillLevel, setSkillLevel] = useState("");
+  const [selectedMountain, setSelectedMountain] = useState("");
+  const [selectedTerrain, setSelectedTerrain] = useState("");
 
-    const [bio, setBio] = useState(() => {
-        return localStorage.getItem("profileBio") ??
-            "I’m Gerald, a 26-year-old intermediate skier looking " +
-            "for reliable slope buddies to hit the mountain with " +
-            "on my days off. Since I work full time, I try to make " +
-            "the most of every free weekend or day off I get on " +
-            "the snow. I much prefer skiing with a partner or " +
-            "small group rather than going solo—it's safer, more " +
-            "fun, and great for keeping the energy up on the lifts. " +
-            "I’m most comfortable cruising blue runs and " +
-            "occasionally dipping into manageable blacks, so " +
-            "I’d love to team up with folks around an intermediate " +
-            "pace where nobody feels rushed or held back. Before " +
-            "we meet at the base, I’m always down to chat briefly " +
-            "about our game plan, safety, and which runs we want " +
-            "to tackle.";
-    });
+  const activeTypeIndex = type.indexOf(selectedType);
+  const activeIndex = LEVELS.indexOf(skillLevel);
+  const activeMountainIndex = mountains.indexOf(selectedMountain);
+  const activeTerrainIndex = terrain.indexOf(selectedTerrain);
 
-    useEffect(() => {
-        localStorage.setItem("profileName", name);
-        localStorage.setItem("profileAge", age);
-        localStorage.setItem("profilePronouns", pronouns);
-        localStorage.setItem("profileBio", bio);
-    }, [name, age, pronouns, bio]);
+  function resetToBlankProfile() {
+    setName("");
+    setAge("");
+    setPronouns("");
+    setBio("");
+    setAvatarUrl(DEFAULT_AVATAR);
+    setSelectedType("");
+    setSkillLevel("");
+    setSelectedMountain("");
+    setSelectedTerrain("");
+  }
 
-    // Type preference
-    const [selectedType, setSelectedType] = useState(() => {
-        return localStorage.getItem("profileType") || "Snowboard";
-    });
+  useEffect(() => {
+    let isCancelled = false;
 
-    useEffect(() => {
-        localStorage.setItem("profileType", selectedType);
-    }, [selectedType]);
+    async function loadUserProfile() {
+      if (!user?.id) {
+        resetToBlankProfile();
+        setLoadingProfile(false);
+        return;
+      }
 
-    const activeTypeIndex = type.indexOf(selectedType);
+      setLoadingProfile(true);
 
-    // Skill level preference
-    const [skillLevel, setSkillLevel] = useState(() => {
-        return localStorage.getItem("profileSkillLevel") || "Beginner";
-    });
+      // If user just signed up, start with a blank customizable profile
+      if (isNewUser) {
+        resetToBlankProfile();
+        setLoadingProfile(false);
+        return;
+      }
 
-    useEffect(() => {
-        localStorage.setItem("profileSkillLevel", skillLevel);
-    }, [skillLevel]);
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("name, age, pronouns, avatar_url, sport, skill_level, mountain, terrain, bio")
+        .eq("id", user.id)
+        .maybeSingle();
 
-    const activeIndex = LEVELS.indexOf(skillLevel);
+      if (isCancelled) return;
 
-    // Mountain preference
-    const [selectedMountain, setSelectedMountain] = useState(() => {
-        return localStorage.getItem("profileMountain") || "Big Sky";
-    });
+      if (error) {
+        console.error("Error loading profile:", error.message);
+        resetToBlankProfile();
+        setLoadingProfile(false);
+        return;
+      }
 
-    useEffect(() => {
-        localStorage.setItem("profileMountain", selectedMountain);
-    }, [selectedMountain]);
+      if (!data) {
+        // Signed-in user has no saved profile row yet -> show blank profile
+        resetToBlankProfile();
+        setLoadingProfile(false);
+        return;
+      }
 
-    const activeMountainIndex = mountains.indexOf(selectedMountain);
-
-    // Terrain preference
-    const [selectedTerrain, setSelectedTerrain] = useState(() => {
-        return localStorage.getItem("profileTerrain") || "Groomers";
-    });
-
-    useEffect(() => {
-        localStorage.setItem("profileTerrain", selectedTerrain);
-    }, [selectedTerrain]);
-
-    const activeTerrainIndex = terrain.indexOf(selectedTerrain);
-
-    // Save profile
-    function saveProfile() {
-        if (!name.trim()) {
-            alert("Please enter your name.");
-            return;
-        }
-
-        if (
-            !age ||
-            !Number.isInteger(Number(age)) ||
-            Number(age) < 18 ||
-            Number(age) > 120
-        ) {
-            alert("Please enter a valid age between 18 and 120.");
-            return;
-        }
-
-        setPage(1);
+      // Populate saved profile values
+      setName(data.name ?? "");
+      setAge(data.age !== null && data.age !== undefined ? String(data.age) : "");
+      setPronouns(data.pronouns ?? "");
+      setAvatarUrl(data.avatar_url || DEFAULT_AVATAR);
+      setSelectedType(data.sport ?? "");
+      setSkillLevel(data.skill_level ?? "");
+      setSelectedMountain(data.mountain ?? "");
+      setSelectedTerrain(Array.isArray(data.terrain) && data.terrain.length > 0 ? data.terrain[0] : "");
+      setBio(data.bio ?? "");
+      setLoadingProfile(false);
     }
 
-    return (
-        <div className="profile">
+    loadUserProfile();
 
-            <h1>My Profile</h1>
+    return () => {
+      isCancelled = true;
+    };
+  }, [user, isNewUser]);
 
-            <div id="profile_holder">
+  async function handleAvatarChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-                {/* Profile Picture */}
-                <div className="box">
-                    <img
-                        src="images/Gerald.png"
-                        alt="Profile"
-                        id="profile_picture"
-                    />
-                </div>
+    if (!file.type.startsWith("image/")) {
+      alert("Please choose an image file (PNG, JPG, WebP, etc.).");
+      return;
+    }
 
-                {/* Personal Information */}
-                <div className="box" id="profile_right_items">
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image must be 5 MB or smaller.");
+      return;
+    }
 
-                    <div className="personal-information">
+    if (!user?.id) {
+      alert("You must be signed in to upload a profile picture.");
+      return;
+    }
 
-                        <label>
-                            Name:
-                            <input
-                                type="text"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                                maxLength={60}
-                            />
-                        </label>
+    setUploadingAvatar(true);
 
-                        <label>
-                            Age:
-                            <input
-                                type="number"
-                                min="18"
-                                max="120"
-                                value={age}
-                                onChange={(e) => setAge(e.target.value)}
-                            />
-                        </label>
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+      const filePath = `${user.id}/avatar.${ext}`;
 
-                        <label>
-                            Pronouns:
-                            <input
-                                type="text"
-                                value={pronouns}
-                                onChange={(e) => setPronouns(e.target.value)}
-                                maxLength={30}
-                            />
-                        </label>
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, file, { upsert: true });
 
-                    </div>
+      if (uploadError) {
+        throw uploadError;
+      }
 
-                    {/* Sport Preference */}
-                    <div className="preferences">
-                        <p>
-                            Sport: <strong>{selectedType}</strong>
-                        </p>
+      const { data } = supabase.storage
+        .from("avatars")
+        .getPublicUrl(filePath);
 
-                        <div className="stage-bar">
-                            <div
-                                className="stage-slider"
-                                style={{
-                                    width: `${100 / type.length}%`,
-                                    transform: `translateX(${activeTypeIndex * 100}%)`
-                                }}
-                            />
+      // Append timestamp so the browser renders the newly uploaded image immediately
+      setAvatarUrl(`${data.publicUrl}?t=${Date.now()}`);
+    } catch (err) {
+      console.error("Avatar upload failed:", err.message);
+      alert("Could not upload profile picture: " + err.message);
+    } finally {
+      setUploadingAvatar(false);
+      event.target.value = "";
+    }
+  }
 
-                            {type.map((t) => (
-                                <button
-                                    key={t}
-                                    type="button"
-                                    className={`stage-option ${selectedType === t ? "active" : ""}`}
-                                    onClick={() => setSelectedType(t)}
-                                >
-                                    {t}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+  async function saveProfile() {
+    if (!name.trim()) {
+      alert("Please enter your name.");
+      return;
+    }
 
-                    {/* Skill Level */}
-                    <div className="preferences">
-                        <p>
-                            Skill Level: <strong>{skillLevel}</strong>
-                        </p>
+    if (
+      !age ||
+      !Number.isInteger(Number(age)) ||
+      Number(age) < 18 ||
+      Number(age) > 120
+    ) {
+      alert("Please enter a valid age between 18 and 120.");
+      return;
+    }
 
-                        <div className="stage-bar">
-                            <div
-                                className="stage-slider"
-                                style={{
-                                    width: `${100 / LEVELS.length}%`,
-                                    transform: `translateX(${activeIndex * 100}%)`
-                                }}
-                            />
+    if (!user?.id) {
+      alert("You must be signed in to save your profile.");
+      return;
+    }
 
-                            {LEVELS.map((level) => (
-                                <button
-                                    key={level}
-                                    type="button"
-                                    className={`stage-option ${skillLevel === level ? "active" : ""}`}
-                                    onClick={() => setSkillLevel(level)}
-                                >
-                                    {level}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+    setSaving(true);
 
-                    {/* Mountain Preference */}
-                    <div className="preferences">
-                        <p>
-                            Mountain: <strong>{selectedMountain}</strong>
-                        </p>
+    // Strip any ?t=... cache-busting query string before storing in Postgres
+    const cleanAvatarUrl = avatarUrl ? avatarUrl.split("?")[0] : null;
 
-                        <div className="stage-bar">
-                            <div
-                                className="stage-slider"
-                                style={{
-                                    width: `${100 / mountains.length}%`,
-                                    transform: `translateX(${activeMountainIndex * 100}%)`
-                                }}
-                            />
+    const payload = {
+      id: user.id,
+      name: name.trim(),
+      age: Number(age),
+      pronouns: pronouns.trim() || null,
+      avatar_url: cleanAvatarUrl,
+      sport: selectedType || null,
+      skill_level: skillLevel || null,
+      mountain: selectedMountain || null,
+      terrain: selectedTerrain ? [selectedTerrain] : [],
+      bio: bio.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
 
-                            {mountains.map((mountain) => (
-                                <button
-                                    key={mountain}
-                                    type="button"
-                                    className={`stage-option ${selectedMountain === mountain ? "active" : ""}`}
-                                    onClick={() => setSelectedMountain(mountain)}
-                                >
-                                    {mountain}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+    const { error } = await supabase.from("profiles").upsert(payload);
 
-                    {/* Terrain Preference */}
-                    <div className="preferences">
-                        <p>
-                            Terrain: <strong>{selectedTerrain}</strong>
-                        </p>
+    setSaving(false);
 
-                        <div className="stage-bar">
-                            <div
-                                className="stage-slider"
-                                style={{
-                                    width: `${100 / terrain.length}%`,
-                                    transform: `translateX(${activeTerrainIndex * 100}%)`
-                                }}
-                            />
+    if (error) {
+      console.error("Error saving profile:", error.message);
+      alert("Could not save profile: " + error.message);
+      return;
+    }
 
-                            {terrain.map((t) => (
-                                <button
-                                    key={t}
-                                    type="button"
-                                    className={`stage-option ${selectedTerrain === t ? "active" : ""}`}
-                                    onClick={() => setSelectedTerrain(t)}
-                                >
-                                    {t}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+    if (onProfileSaved) {
+      onProfileSaved();
+    } else {
+      setPage(1);
+    }
+  }
 
-                </div>
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    setPage(0);
+  }
 
-                {/* About Me Section */}
-                <div id="aboutMe" className="box">
+  return (
+    <div className="profile">
+      <h1>My Profile</h1>
 
-                    <h2>About Me</h2>
-
-                    <textarea
-                        id="profile_bio"
-                        value={bio}
-                        onChange={(e) => setBio(e.target.value)}
-                        placeholder="Tell other riders about yourself..."
-                        aria-label="About Me"
-                        maxLength={1500}
-                        rows={10}
-                    />
-
-                    <p className="character-count">
-                        {bio.length} / 1500 characters
-                    </p>
-
-                </div>
-
-            </div>
-
-            {/* Profile Buttons */}
-            <div className="profile-buttons">
-
-                <button onClick={saveProfile}>
-                    Save Profile
-                </button>
-
-                <button
-                    className="logout-button"
-                    onClick={() => setPage(0)}
-                >
-                    Logout
-                </button>
-
-            </div>
-
+      {loadingProfile ? (
+        <div className="box">
+          <p>Loading profile...</p>
         </div>
-    );
+      ) : (
+        <div id="profile_holder">
+          {/* Profile Picture */}
+          <div
+            className="box"
+            style={{
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "12px",
+            }}
+          >
+            <img
+              src={avatarUrl || DEFAULT_AVATAR}
+              alt="Profile"
+              id="profile_picture"
+            />
+
+            <label className="profile-buttons" style={{ marginTop: 0 }}>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                disabled={uploadingAvatar || loadingProfile}
+                style={{ display: "none" }}
+              />
+              <span
+                role="button"
+                tabIndex={0}
+                style={{
+                  display: "inline-block",
+                  padding: "10px 18px",
+                  borderRadius: "8px",
+                  backgroundColor: "#397da8",
+                  color: "white",
+                  fontSize: "14px",
+                  cursor: uploadingAvatar ? "not-allowed" : "pointer",
+                }}
+              >
+                {uploadingAvatar ? "Uploading..." : "Change Photo"}
+              </span>
+            </label>
+          </div>
+
+          {/* Personal Information */}
+          <div className="box" id="profile_right_items">
+            <div className="personal-information">
+              <label>
+                Name:
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={60}
+                />
+              </label>
+
+              <label>
+                Age:
+                <input
+                  type="number"
+                  min="18"
+                  max="120"
+                  value={age}
+                  onChange={(e) => setAge(e.target.value)}
+                />
+              </label>
+
+              <label>
+                Pronouns:
+                <input
+                  type="text"
+                  value={pronouns}
+                  onChange={(e) => setPronouns(e.target.value)}
+                  maxLength={30}
+                />
+              </label>
+            </div>
+
+            {/* Sport Preference */}
+            <div className="preferences">
+              <p>
+                Sport: <strong>{selectedType || "Not selected"}</strong>
+              </p>
+
+              <div className="stage-bar">
+                {activeTypeIndex >= 0 && (
+                  <div
+                    className="stage-slider"
+                    style={{
+                      width: `${100 / type.length}%`,
+                      transform: `translateX(${activeTypeIndex * 100}%)`,
+                    }}
+                  />
+                )}
+
+                {type.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    className={`stage-option ${selectedType === t ? "active" : ""}`}
+                    onClick={() => setSelectedType(t)}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Skill Level */}
+            <div className="preferences">
+              <p>
+                Skill Level: <strong>{skillLevel || "Not selected"}</strong>
+              </p>
+
+              <div className="stage-bar">
+                {activeIndex >= 0 && (
+                  <div
+                    className="stage-slider"
+                    style={{
+                      width: `${100 / LEVELS.length}%`,
+                      transform: `translateX(${activeIndex * 100}%)`,
+                    }}
+                  />
+                )}
+
+                {LEVELS.map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    className={`stage-option ${skillLevel === level ? "active" : ""}`}
+                    onClick={() => setSkillLevel(level)}
+                  >
+                    {level}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Mountain Preference */}
+            <div className="preferences">
+              <p>
+                Mountain: <strong>{selectedMountain || "Not selected"}</strong>
+              </p>
+
+              <div className="stage-bar">
+                {activeMountainIndex >= 0 && (
+                  <div
+                    className="stage-slider"
+                    style={{
+                      width: `${100 / mountains.length}%`,
+                      transform: `translateX(${activeMountainIndex * 100}%)`,
+                    }}
+                  />
+                )}
+
+                {mountains.map((mountain) => (
+                  <button
+                    key={mountain}
+                    type="button"
+                    className={`stage-option ${selectedMountain === mountain ? "active" : ""}`}
+                    onClick={() => setSelectedMountain(mountain)}
+                  >
+                    {mountain}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Terrain Preference */}
+            <div className="preferences">
+              <p>
+                Terrain: <strong>{selectedTerrain || "Not selected"}</strong>
+              </p>
+
+              <div className="stage-bar">
+                {activeTerrainIndex >= 0 && (
+                  <div
+                    className="stage-slider"
+                    style={{
+                      width: `${100 / terrain.length}%`,
+                      transform: `translateX(${activeTerrainIndex * 100}%)`,
+                    }}
+                  />
+                )}
+
+                {terrain.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    className={`stage-option ${selectedTerrain === t ? "active" : ""}`}
+                    onClick={() => setSelectedTerrain(t)}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* About Me Section */}
+          <div id="aboutMe" className="box">
+            <h2>About Me</h2>
+
+            <textarea
+              id="profile_bio"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="Tell other riders about yourself..."
+              aria-label="About Me"
+              maxLength={1500}
+              rows={10}
+            />
+
+            <p className="character-count">
+              {bio.length} / 1500 characters
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Profile Buttons */}
+      <div className="profile-buttons">
+        <button
+          type="button"
+          onClick={saveProfile}
+          disabled={saving || loadingProfile || uploadingAvatar}
+        >
+          {saving ? "Saving..." : "Save Profile"}
+        </button>
+
+        <button
+          type="button"
+          className="logout-button"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default Profile;
